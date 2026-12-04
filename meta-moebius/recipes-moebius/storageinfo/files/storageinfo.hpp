@@ -4,6 +4,7 @@
 #include <sdbusplus/server/object.hpp>
 #include <sys/statvfs.h>
 #include <iostream>
+#include <string>
 using MetricValueIntf =
     sdbusplus::server::xyz::openbmc_project::metric::Value;
 
@@ -18,9 +19,11 @@ class StorageInfo :
         Available
     };
 
-    StorageInfo(sdbusplus::bus_t& bus, const char* path, Mode mode) :
+    StorageInfo(sdbusplus::bus_t& bus, const char* path, Mode mode,
+                std::string mountPath) :
         sdbusplus::server::object_t<MetricValueIntf>(bus, path),
-        mode_(mode)
+        mode_(mode),
+        mountPath_(std::move(mountPath))
     {
         unit(MetricValueIntf::Unit::Bytes);
     }
@@ -28,10 +31,10 @@ class StorageInfo :
     {
         struct statvfs info {};
 
-        if (statvfs("/run/initramfs/rw", &info) != 0)
+        if (statvfs(mountPath_.c_str(), &info) != 0)
         {
-            std::cerr << "[storageinfo] failed to read filesystem statistics"
-                    << std::endl;
+            std::cerr << "[storageinfo] failed to read filesystem statistics for "
+                      << mountPath_ << std::endl;
             return;
         }
 
@@ -58,6 +61,7 @@ class StorageInfo :
 
     private:
     Mode mode_;
+    std::string mountPath_;
 
 
 };

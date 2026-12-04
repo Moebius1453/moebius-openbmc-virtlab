@@ -2,7 +2,7 @@
 Description=Moebius writable storage metrics
 
 [Service]
-ExecStart=@BINDIR@/storageinfo
+ExecStart=@BINDIR@/storageinfo /var
 Restart=on-failure
 
 [Install]

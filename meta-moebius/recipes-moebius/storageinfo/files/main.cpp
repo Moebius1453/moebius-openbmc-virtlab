@@ -3,8 +3,13 @@
 #include <sdbusplus/bus.hpp>
 #include <sdbusplus/server/manager.hpp>
 
-int main()
+#include <string>
+
+int main(int argc, char* argv[])
 {
+    const std::string mountPath =
+        (argc > 1 && argv[1][0] != '\0') ? argv[1] : "/var";
+
     auto bus = sdbusplus::bus::new_default();
 
     bus.request_name("xyz.moebius.StorageInfo");
@@ -19,13 +24,15 @@ int main()
     StorageInfo total(
         bus,
         "/xyz/openbmc_project/metric/bmc/storage/rw/total",
-        StorageInfo::Mode::Total
+        StorageInfo::Mode::Total,
+        mountPath
     );
 
     StorageInfo available(
         bus,
         "/xyz/openbmc_project/metric/bmc/storage/rw/available",
-        StorageInfo::Mode::Available
+        StorageInfo::Mode::Available,
+        mountPath
     );
 
 
